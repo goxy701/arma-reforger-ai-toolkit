@@ -195,17 +195,13 @@ modded class SCR_PlayerArsenalLoadout
 			savedIds.Insert(id);
 		}
 
-		// Defaults can fill limited-capacity pouches before the saved slots are restored.
+		bool clothes = CharacterInventoryStorageComponent.Cast(storage) || ClothNodeStorageComponent.Cast(storage);
+		set<int> restoredIds = new set<int>();
 		array<InventoryItemComponent> defaults = {};
 		storage.GetOwnedItems(defaults, false);
-		foreach (InventoryItemComponent item : defaults)
-		{
-			if (!item)
-				continue;
-			InventoryStorageSlot slot = item.GetParentSlot();
-			if (slot && slot.GetStorage() == storage && !savedIds.Contains(slot.GetID()) && !manager.TryDeleteItem(item.GetOwner()))
-				PrintFormat("[Arsenal Loadout Repair] Could not clear default from %1 slot %2.", storage.ClassName(), slot.GetID(), level: LogLevel.WARNING);
-		}
+		// Defaults can fill limited-capacity pouches before the saved slots are restored.
+		if (!clothes)
+			BLR_ClearDefaults(storage, manager, defaults, savedIds);
 
 		bool read = true;
 		foreach (string key : keys)
@@ -215,7 +211,7 @@ modded class SCR_PlayerArsenalLoadout
 				read = false;
 				break;
 			}
-			read = BLR_ApplySlot(storage, key.ToInt(), context, manager);
+			read = BLR_ApplySlot(storage, key.ToInt(), context, manager, clothes, restoredIds, savedIds);
 			if (!context.EndObject() || !read)
 			{
 				read = false;
@@ -223,27 +219,49 @@ modded class SCR_PlayerArsenalLoadout
 			}
 		}
 		bool closed = context.EndMap();
+		if (clothes && closed && read)
+			BLR_ClearDefaults(storage, manager, defaults, restoredIds);
 		if (!closed || !read)
 			PrintFormat("[Arsenal Loadout Repair] Could not read slots in %1 on %2.", storage.ClassName(), SCR_ResourceNameUtils.GetPrefabName(storage.GetOwner()), level: LogLevel.WARNING);
 		return closed && read;
 	}
 
-	protected static bool BLR_ApplySlot(BaseInventoryStorageComponent storage, int slotId, LoadContext context, InventoryStorageManagerComponent manager)
+	protected static void BLR_ClearDefaults(BaseInventoryStorageComponent storage, InventoryStorageManagerComponent manager,
+		array<InventoryItemComponent> defaults, set<int> keep)
+	{
+		foreach (InventoryItemComponent item : defaults)
+		{
+			if (!item)
+				continue;
+			InventoryStorageSlot slot = item.GetParentSlot();
+			if (slot && slot.GetStorage() == storage && !keep.Contains(slot.GetID()) && !manager.TryDeleteItem(item.GetOwner()))
+				PrintFormat("[Arsenal Loadout Repair] Could not clear default from %1 slot %2.", storage.ClassName(), slot.GetID(), level: LogLevel.WARNING);
+		}
+	}
+
+	protected static bool BLR_ApplySlot(BaseInventoryStorageComponent storage, int slotId, LoadContext context,
+		InventoryStorageManagerComponent manager, bool clothes, set<int> restoredIds, set<int> savedIds)
 	{
 		ResourceName prefab;
 		if (!context.Read(prefab))
 			return false;
 
 		IEntity item = storage.Get(slotId);
-		if (!item || SCR_ResourceNameUtils.GetPrefabName(item) != prefab)
+		if (!item || SCR_ResourceNameUtils.GetPrefabName(item) != prefab || restoredIds.Contains(slotId))
 		{
 			Resource resource = Resource.Load(prefab);
-			if (!resource || !resource.IsValid() || (item && !manager.TryDeleteItem(item)))
+			if (!resource || !resource.IsValid())
 			{
+				if (item)
+					restoredIds.Insert(slotId);
 				BLR_LogSlotFailure(storage, slotId, prefab);
 				return true;
 			}
-			if (manager.TrySpawnPrefabToStorage(prefab, storage, slotId))
+			if (clothes)
+				item = BLR_RestoreClothing(storage, slotId, manager, resource, prefab, restoredIds, savedIds);
+			else if (item && !manager.TryDeleteItem(item))
+				item = null;
+			else if (manager.TrySpawnPrefabToStorage(prefab, storage, slotId))
 				item = storage.Get(slotId);
 			else
 				item = BLR_InsertEntity(storage, slotId, manager, resource);
@@ -254,16 +272,82 @@ modded class SCR_PlayerArsenalLoadout
 			}
 		}
 
+		restoredIds.Insert(slotId);
 		return ApplyEntityCustomDataString(item, context) && ApplyEntityStorageString(item, context, manager, storage, slotId);
+	}
+
+	protected static IEntity BLR_RestoreClothing(BaseInventoryStorageComponent storage, inout int slotId,
+		InventoryStorageManagerComponent manager, Resource resource, ResourceName prefab, set<int> restoredIds, set<int> savedIds)
+	{
+		IEntity entity = BLR_SpawnEntity(storage, resource);
+		if (!entity)
+			return null;
+
+		BaseLoadoutClothComponent cloth = BaseLoadoutClothComponent.Cast(entity.FindComponent(BaseLoadoutClothComponent));
+		LoadoutSlotInfo exact = LoadoutSlotInfo.Cast(storage.GetSlot(slotId));
+		LoadoutAreaType area;
+		if (cloth)
+			area = cloth.GetAreaType();
+		bool exactArea = exact && exact.GetAreaType() && area && exact.GetAreaType().Type() == area.Type();
+		int destination = slotId;
+		bool character = CharacterInventoryStorageComponent.Cast(storage) != null;
+		// Mod order can renumber clothing slots. Prefer the saved slot when its equipment area agrees.
+		if (area && !exactArea)
+		{
+			destination = -1;
+			for (int i = 0; i < storage.GetSlotsCount(); i++)
+			{
+				LoadoutSlotInfo candidate = LoadoutSlotInfo.Cast(storage.GetSlot(i));
+				if (!candidate || !candidate.GetAreaType() || candidate.GetAreaType().Type() != area.Type())
+					continue;
+				int candidateId = candidate.GetID();
+				if (restoredIds.Contains(candidateId) || (!character && savedIds.Contains(candidateId)))
+					continue;
+				destination = candidateId;
+				break;
+			}
+		}
+		if (destination >= 0 && !restoredIds.Contains(destination))
+		{
+			IEntity existing = storage.Get(destination);
+			if (existing && SCR_ResourceNameUtils.GetPrefabName(existing) == prefab)
+			{
+				SCR_EntityHelper.DeleteEntityAndChildren(entity);
+				slotId = destination;
+				return existing;
+			}
+			if (existing && manager.CanReplaceItem(entity, storage, destination))
+			{
+				if (manager.TryReplaceItem(entity, storage, destination) && storage.Get(destination) == entity)
+				{
+					manager.TryDeleteItem(existing);
+					slotId = destination;
+					return entity;
+				}
+				restoredIds.Insert(destination);
+			}
+			else if (!existing && manager.TryInsertItemInStorage(entity, storage, destination) && storage.Get(destination) == entity)
+			{
+				slotId = destination;
+				return entity;
+			}
+		}
+		SCR_EntityHelper.DeleteEntityAndChildren(entity);
+		return null;
+	}
+
+	protected static IEntity BLR_SpawnEntity(BaseInventoryStorageComponent storage, Resource resource)
+	{
+		EntitySpawnParams params = new EntitySpawnParams();
+		params.TransformMode = ETransformMode.WORLD;
+		storage.GetOwner().GetWorldTransform(params.Transform);
+		return GetGame().SpawnEntityPrefab(resource, storage.GetOwner().GetWorld(), params);
 	}
 
 	protected static IEntity BLR_InsertEntity(BaseInventoryStorageComponent storage, int slotId, InventoryStorageManagerComponent manager, Resource resource)
 	{
 		// Some scripted gear slots validate the entity's attributes rather than its prefab.
-		EntitySpawnParams params = new EntitySpawnParams();
-		params.TransformMode = ETransformMode.WORLD;
-		storage.GetOwner().GetWorldTransform(params.Transform);
-		IEntity entity = GetGame().SpawnEntityPrefab(resource, storage.GetOwner().GetWorld(), params);
+		IEntity entity = BLR_SpawnEntity(storage, resource);
 		if (!entity)
 			return null;
 		if (manager.TryInsertItemInStorage(entity, storage, slotId) && storage.Get(slotId) == entity)

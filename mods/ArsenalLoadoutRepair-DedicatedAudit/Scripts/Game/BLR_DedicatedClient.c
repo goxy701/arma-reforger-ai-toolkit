@@ -22,6 +22,13 @@ class BLR_DedicatedClient
 {
 	protected static const ResourceName ARSENAL = "{B642B7B2BF172CF5}Prefabs/Compositions/Misc/CustomEntities/InteractionPoints/ArsenalBox_US_Weapons_NoAffiliation.et";
 	protected static const ResourceName MAGAZINE = "{51A58D5B28B870DD}Prefabs/Weapons/Magazines/FN_FAL/Magazine_FN_FAL_762x51_10rnd_M80_Ball.et";
+	#ifdef BLR_WAIST_TEST
+	protected static const ResourceName BELT = "{01D4758E17A25811}Prefabs/Belts/Bison Belts/GRS_Bison_Belt_RG.et";
+	protected static const ResourceName POUCH = "{9FF96CE108DDA22B}Prefabs/Pouches/Flat Earth/GRS_SOFLCS_Dual_AR_Pouch_RG.et";
+	#else
+	protected static const ResourceName BELT = "{1E8B7B0148FD0208}Assets/Character/Belts/MTAC_Belt/Prefab/Mtac_RPS_Coyote.et";
+	protected static const ResourceName POUCH = "{E8CBB36FB02FD6E6}Prefabs/Characters/Pouches/SinglePouch/ATAKA_RG.et";
+	#endif
 	protected static IEntity s_Arsenal;
 	protected static BaseInventoryStorageComponent s_Pouch;
 	protected static float s_Time;
@@ -35,8 +42,8 @@ class BLR_DedicatedClient
 		vector origin = "4830 0 7740";
 		origin[1] = GetGame().GetWorld().GetSurfaceY(origin[0], origin[2]) + 0.15;
 		IEntity character = Spawn("{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et", origin);
-		IEntity belt = Spawn("{1E8B7B0148FD0208}Assets/Character/Belts/MTAC_Belt/Prefab/Mtac_RPS_Coyote.et", origin);
-		IEntity pouch = Spawn("{E8CBB36FB02FD6E6}Prefabs/Characters/Pouches/SinglePouch/ATAKA_RG.et", origin);
+		IEntity belt = Spawn(BELT, origin);
+		IEntity pouch = Spawn(POUCH, origin);
 		Spawn("{8EF8A5F46FAFC199}Prefabs/Characters/Pouches/SinglePouch/ATAKA_MM14.et", origin + "1 0 0");
 		s_Arsenal = Spawn(ARSENAL, origin + "2 0 0");
 		SCR_InventoryStorageManagerComponent inventory = SCR_InventoryStorageManagerComponent.Cast(character.FindComponent(SCR_InventoryStorageManagerComponent));
@@ -46,6 +53,17 @@ class BLR_DedicatedClient
 			Print("[BLRNETWORK] Could not mount test pouch", LogLevel.ERROR);
 			return;
 		}
+		#ifdef BLR_WAIST_TEST
+		BaseInventoryStorageComponent pouchStorage = BaseInventoryStorageComponent.Cast(pouch.FindComponent(GRS_EquipmentStorageComponent));
+		if (!pouchStorage)
+			return;
+		for (int i = 0; i < pouchStorage.GetSlotsCount(); i++)
+		{
+			IEntity existing = pouchStorage.Get(i);
+			if (existing)
+				inventory.TryDeleteItem(existing);
+		}
+		#endif
 		SCR_BaseGameMode.Cast(GetGame().GetGameMode()).SetResourceTypeEnabled(false);
 		PrintFormat("[BLRNETWORK] Server assigned replicated fixture %1", player.SetControlledEntity(character));
 	}
@@ -67,7 +85,11 @@ class BLR_DedicatedClient
 		inventory.GetStorages(storages);
 		foreach (BaseInventoryStorageComponent storage : storages)
 		{
-			if (SCR_ResourceNameUtils.GetPrefabName(storage.GetOwner()).Contains("ATAKA_RG.et") && Minne_PocketStorageComponent.Cast(storage))
+			#ifdef BLR_WAIST_TEST
+			if (SCR_ResourceNameUtils.GetPrefabName(storage.GetOwner()) == POUCH && GRS_EquipmentStorageComponent.Cast(storage))
+			#else
+			if (SCR_ResourceNameUtils.GetPrefabName(storage.GetOwner()) == POUCH && Minne_PocketStorageComponent.Cast(storage))
+			#endif
 			{
 				s_Pouch = storage;
 				break;

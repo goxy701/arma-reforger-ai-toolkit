@@ -3,9 +3,14 @@ modded class SCR_BaseGameMode
 	override protected void OnGameStart()
 	{
 		super.OnGameStart();
+		#ifdef BLR_WAIST_TEST
+		if (Replication.IsServer() && RplSession.Mode() == RplMode.Dedicated)
+			GetGame().GetCallqueue().CallLater(BLR_WaistRegression.Run, 2000, false);
+		#else
 		#ifndef BLR_NETWORK_ONLY
 		if (Replication.IsServer() && RplSession.Mode() == RplMode.Dedicated)
 			GetGame().GetCallqueue().CallLater(BLR_DedicatedAudit.Start, 2000, false);
+		#endif
 		#endif
 	}
 
