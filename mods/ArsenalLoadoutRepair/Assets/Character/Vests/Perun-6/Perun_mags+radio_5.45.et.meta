@@ -1,0 +1,11 @@
+MetaFileClass {
+ Name "{10EBE2DC839752CE}Assets/Character/Vests/Perun-6/Perun_mags+radio_5.45.et"
+ Configurations {
+  EntityTemplateResourceClass PC {}
+  EntityTemplateResourceClass XBOX_ONE : PC {}
+  EntityTemplateResourceClass XBOX_SERIES : PC {}
+  EntityTemplateResourceClass PS4 : PC {}
+  EntityTemplateResourceClass PS5 : PC {}
+  EntityTemplateResourceClass HEADLESS : PC {}
+ }
+}

@@ -1,3 +1,5 @@
+> Historical notes for the old toolkit downloader. The maintained project is [Arma Reforger Mod Downloader](https://github.com/goxy701/arma-reforger-mod-downloader).
+
 # Handoff prompt (bugfix session)
 
 Paste this into a new chat at the repo root:

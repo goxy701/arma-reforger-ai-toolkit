@@ -1,0 +1,7 @@
+GenericEntity {
+ components {
+  Minne_PocketStorageComponent "{68EAF216B8B8E3E6}" {
+   StoragePurpose 0x41 0
+  }
+ }
+}

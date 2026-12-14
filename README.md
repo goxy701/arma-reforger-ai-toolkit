@@ -8,10 +8,8 @@ from the command line.
 Built to be used by a coding agent (it ships as an OpenCode/Claude-style skill),
 but every piece works standalone from a terminal.
 
-**Just want every mod of your favourite servers installed?** Use
-[`mod-manager/`](mod-manager/README.md): a self-contained downloader with a
-local web dashboard. No modding knowledge or Python needed - only the game and
-the dedicated server files (used purely as a downloader).
+The downloader is maintained in its own repository.
+[Arma Reforger Mod Downloader](https://github.com/goxy701/arma-reforger-mod-downloader)
 
 ## What is in the box
 
@@ -21,12 +19,11 @@ the dedicated server files (used purely as a downloader).
 | `skill/.../scripts/refpak.py` | Read, list, manifest, and extract `.pak` archives (Python 3, stdlib only) |
 | `skill/.../scripts/pack-addon.ps1` | Pack a project through Workbench and validate the result |
 | `tools/reforgermods-api.ps1` | Live Workshop metadata, dependencies, sizes, and server mod lists via the reforgermods.net V2 API (no key, 60 req/min) |
-| `mod-manager/` | Standalone mod manager: web dashboard (batch downloader, live server browser, per-server queue-first, launcher presets) + client addon sync + state in `data\`. See its README. Full API reference offline copy: `skill\arma-reforger-modding\reference\reforgermods-api.md` |
+| [`mods/ArsenalLoadoutRepair/`](mods/ArsenalLoadoutRepair/README.md) | Workbench source for Arsenal Loadout Repair |
 | `tools/build-index.py` | Index installed addons + launcher presets into a machine-readable inventory |
 | `tools/deploy-mod.ps1` | Install a packed addon and enable it at the end of a launcher preset |
 | `install.ps1` | Copy the skill into an agent's skill folder, or `-Check` the toolchain |
 | `docs/debugging-stack.md` + `tools/audit.ps1` | Static checks for this repo (PSScriptAnalyzer, ruff, gitleaks at full speed; semgrep/trivy with `-Deep`) and the MCP wiring for OpenCode |
-| `tools/sync-dist.ps1` | Copy `mod-manager` into the public distribution repo, prune deleted scripts, build the release zip |
 
 ## Requirements
 

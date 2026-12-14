@@ -133,7 +133,7 @@ read-only where possible, and never paste secrets into the config - use
   deliberately outside the repo (mod.io credentials).
 - Static analysis of PowerShell is shallow where the code is dynamic; the runtime
   checks (`test-rules.ps1`, `/verify`, the watchdog log) matter more here.
-- A green scan is not proof. The dashboard's own test (`mod-manager/test-rules.ps1`)
+- A green scan is not proof. The downloader dashboard's own test ([downloader repository](https://github.com/goxy701/arma-reforger-mod-downloader))
   and an actual play session catch the rest.
 
 ## As installed on this machine (2026-11-15)
