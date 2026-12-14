@@ -95,6 +95,39 @@ or enabling mods.
 - To add a mod safely, check its dependencies in `presets.json` and keep them
   enabled.
 
+## Diagnose arsenal, inventory and preview regressions
+
+- Reproduce against the exact saved preset and scenario. Use one game process and a
+  disposable `-profile`, and check the game log for the mounted addon path,
+  version or hash, script compilation, and actual mission. The CLI can prefer an
+  installed copy of the same GUID over workspace source. Put the candidate
+  package first in the addon search path and confirm the path in the log.
+- Trace the actual entry point before patching. Test standard and external
+  arsenal save/load separately. Check the restored prefab and physical slot in
+  the inventory tree. A saved template can be missing even when the scenario
+  has ordinary faction loadouts. When a stored resource is unavailable, record
+  the failure and verify later slots still restore.
+- Audit each relevant magazine prefab by carrier, pocket, and operation.
+  Record the requested and actual destination for ground pickup, transfers,
+  arsenal add, and save/load. An exact native slot check can distinguish a
+  pocket restriction from a global routing override. Include full and
+  incompatible pockets, a competing valid pocket, and ground versus an
+  already-stored item. Give runtime test characters stable footing and retry
+  blocked animation states before treating those rows as compatibility failures.
+- Check acceptance, reserve discovery, and actual reload independently.
+  A visible attachment-only pocket can hold a magazine while the weapon's
+  reserve search skips it. Test the magazine well and capacity separately.
+  Capacity-based rules can misclassify compact rifle magazines as pistol ammo.
+  A 10-round FAL case can fail even when 20- and 30-round cases pass.
+- Open the live editor's character and weapon previews during smoke testing.
+  Follow the first relevant exception in `console.log`. Check camera updates
+  during frame stalls, coincident eye and target, and switching views. Verify
+  whether an upstream class is sealed before choosing an extension point.
+- Keep the Workshop staging folder separate from the package mounted by the
+  game. A mounted PAK can block repacking with a Windows sharing violation.
+  Verify the published manifest GUID, version, dependencies and package hash.
+  Confirm that the Workshop finished processing the upload before reporting it.
+
 ## Limits you must not paper over
 
 - Workbench is a GUI application. Its CLI covers project open, script
