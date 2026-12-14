@@ -4,7 +4,11 @@ modded class SCR_BaseGameMode
 	{
 		super.OnGameStart();
 		if (Replication.IsServer() && RplSession.Mode() == RplMode.Dedicated)
-			GetGame().GetCallqueue().CallLater(BLR_DedicatedAudit.Start, 2000, false);
+		{
+			Print("[BLRDEDICATED] Ready for client");
+			if (!FileIO.FileExists("$profile:network-only"))
+				GetGame().GetCallqueue().CallLater(BLR_DedicatedAudit.Start, 2000, false);
+		}
 	}
 
 	override void OnPlayerConnected(int playerId)

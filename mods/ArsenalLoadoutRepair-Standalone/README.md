@@ -6,7 +6,7 @@ It preserves saved clothing, occupied inventory slots, nested storage, and suppo
 
 Dragging into worn gear uses the selected container and asks the game to check fit and capacity. Automatic magazine placement checks which actual slot is free and compatible. When a magazine is moved away from a GRS pouch, the repair stops the deferred refill from pulling another item into the vacated slot.
 
-The game manages personal documents separately from saved kits. New saves omit those documents and loading an older kit skips its stored copies.
+The game manages personal documents separately from saved kits. The repair omits or skips saved copies and prevents a live preset import from issuing another document as control passes to the replacement character. Ordinary possession and deployment follow the scenario's identity rules.
 
 Other mods can remain installed. The repair saves and restores their items through Arma's inventory APIs when the original prefabs are available. The other mods still control their own interface and storage rules, including scripted magazine compatibility, automatic refill, and whether a pouch counts as reserve ammunition storage.
 

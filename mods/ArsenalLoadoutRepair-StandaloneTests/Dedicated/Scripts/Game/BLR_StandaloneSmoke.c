@@ -8,6 +8,14 @@ modded class SCR_BaseGameMode
 	}
 }
 
+modded class SCR_IdentityManagerComponent
+{
+	void BLR_TestCharacterPossession(IEntity character)
+	{
+		OnCharacterPossessed(character);
+	}
+}
+
 modded class SCR_ArsenalManagerComponent
 {
 	bool BLR_ProbeServerSave(GameEntity character)
@@ -152,6 +160,9 @@ class BLR_StandaloneSmoke
 		if (!character)
 			return;
 
+		SCR_EditableCharacterComponent editable = SCR_EditableCharacterComponent.Cast(character.FindComponent(SCR_EditableCharacterComponent));
+		if (editable)
+			editable.SetIsPlayerPending(1);
 		SCR_JsonLoadContext imported = new SCR_JsonLoadContext();
 		imported.ImportFromString(contents);
 		JsonSaveContext saved = new JsonSaveContext();
@@ -160,7 +171,32 @@ class BLR_StandaloneSmoke
 		if (applied)
 			saved.SaveToFile("$profile:import-restored.json");
 		PrintFormat("[BLRSTANDALONE] Legacy preset import restored: %1", applied);
+
+		SCR_IdentityManagerComponent identities = SCR_IdentityManagerComponent.GetInstance();
+		if (applied && editable && identities)
+		{
+			identities.BLR_TestCharacterPossession(character);
+			PrintFormat("[BLRSTANDALONE] Preset handoff issues no document: %1", !HasIdentityDocument(character));
+			identities.BLR_TestCharacterPossession(character);
+			PrintFormat("[BLRSTANDALONE] Later ordinary possession can issue a document: %1", HasIdentityDocument(character));
+		}
 		SCR_EntityHelper.DeleteEntityAndChildren(character);
+	}
+
+	protected static bool HasIdentityDocument(IEntity character)
+	{
+		SCR_IdentityItemStorageComponent identity = SCR_IdentityItemStorageComponent.Cast(character.FindComponent(SCR_IdentityItemStorageComponent));
+		if (identity && identity.Get(0))
+			return true;
+		InventoryStorageManagerComponent inventory = InventoryStorageManagerComponent.Cast(character.FindComponent(InventoryStorageManagerComponent));
+		array<IEntity> items = {};
+		inventory.GetItems(items);
+		foreach (IEntity item : items)
+		{
+			if (item && item.FindComponent(SCR_IdentityInventoryItemComponent))
+				return true;
+		}
+		return false;
 	}
 
 	protected static bool ProbeExistingPouches(IEntity character)

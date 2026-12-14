@@ -99,6 +99,8 @@ def verify(profile, log, server_order):
         "Catalog moves respect native pouch rules",
         "Authoritative arsenal saver wrote a kit",
         "Legacy preset import restored",
+        "Preset handoff issues no document",
+        "Later ordinary possession can issue a document",
     ]
     if not server_order:
         expected.append("TACO rejects FAL 10-round and keeps source")

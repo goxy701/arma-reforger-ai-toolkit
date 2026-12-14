@@ -17,9 +17,11 @@ python verify_standalone_regression.py <server-profile>/profile --verify <consol
 
 ## Bacon network and faction arsenal tests
 
-Pack `Network/addon.gproj` with the standalone repair and the test mods mounted. Add `8E96E7BD1A128F54` to both a private dedicated server and its client. The client sends three real Bacon Add requests for the same compatible magazine to a two-slot pouch. Confirm the server replicates the first two items and the third request creates no ground item. The server also checks the loaded faction arsenal catalogs against worn storage fixtures. The resulting `dedicated-arsenal.tsv` is saved under its test profile.
+Pack `Network/addon.gproj` with the standalone repair and the test mods mounted. Add `8E96E7BD1A128F54` to both a private dedicated server and its client. The client sends three real Bacon Add requests for the same compatible magazine to a two-slot pouch. Confirm the server replicates the first two items and the third request creates no ground item.
 
-A separate client check covers the black character preview. The automatic inventory tests do not draw Bacon's camera or verify its framing.
+The server then saves the fixture and applies the preset twice with Bacon's own server actions. The isolated profile uses a disposable identity because direct local multiplayer has no backend identity. The client first checks that ordinary possession issued a document, then checks that both character handoffs keep the magazines and issue none. For a focused run, create an empty `network-only` file in the server's `profile` folder. Otherwise the server also checks the faction arsenal catalogs against worn storage fixtures and writes `dedicated-arsenal.tsv`.
+
+Bacon's character preview requires an in-game visual check. These tests cover inventory and character possession.
 
 ## Verified Faircroft result
 
@@ -27,3 +29,4 @@ A separate client check covers the black character preview. The automatic invent
 - 22,560 GRS waist cases in the server's advertised order, with zero placement failures. The older kit retained four magazines in other compatible storage after the original pouches refused them.
 - 3,180 faction arsenal prefab references across 69 worn storage fixtures, with 215,901 placement attempts and zero failures. Four GRS dual M4 pouch variants had no compatible worn carrier in the fixture set.
 - Both older kits restored with all saved gear. Deploy and preset import both ignored old document copies. Two Bacon requests filled a two-slot pouch and a third left no magazine on the ground.
+- The published 1.0.1 build issued a fresh document during the first Bacon character handoff. The corrected build completed two handoffs with zero documents and both magazines still in the pouch. The preceding ordinary possession still issued one document.

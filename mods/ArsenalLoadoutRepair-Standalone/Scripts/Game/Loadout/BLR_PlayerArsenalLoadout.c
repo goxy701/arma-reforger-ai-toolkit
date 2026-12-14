@@ -170,7 +170,16 @@ modded class SCR_PlayerArsenalLoadout
 
 	override static bool ApplyLoadoutString(IEntity owner, LoadContext context)
 	{
-		return BLR_ReadKit(owner, context);
+		if (!BLR_ReadKit(owner, context))
+			return false;
+
+		if (Replication.IsServer())
+		{
+			SCR_EditableCharacterComponent character = SCR_EditableCharacterComponent.Cast(owner.FindComponent(SCR_EditableCharacterComponent));
+			if (character && character.GetIsPlayerPending())
+				character.BLR_SkipIdentityOnKitHandoff();
+		}
+		return true;
 	}
 
 	protected static bool BLR_ReadKit(IEntity owner, LoadContext context)

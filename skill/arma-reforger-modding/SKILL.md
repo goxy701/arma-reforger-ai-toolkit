@@ -113,6 +113,9 @@ or enabling mods.
   while the game's spawn callback still calls its original implementation.
   Legacy snapshots can contain personal documents under nested pockets. Omit
   those copies and leave scenario-issued identity items to the identity manager.
+  When an editor imports into a replacement player character, test the possession
+  callback as well. The game can issue a fresh document at the handoff even
+  when the serialized preset and the imported inventory contain none.
 - Audit each relevant magazine prefab by carrier, pocket, and operation.
   Record the requested and actual destination for ground pickup, transfers,
   arsenal add, and save/load. An exact native slot check can distinguish a
