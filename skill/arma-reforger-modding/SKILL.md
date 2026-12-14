@@ -51,6 +51,7 @@ Run `powershell -File <repo>\install.ps1 -Check` to print resolved paths.
 | Scaffold a new mod | `mod` (create/validate/build), `script_create`, `prefab`, `layout_create`, `config_create`, `scenario_create_conflict` |
 | Change a live open world (entities, layers, camera, resources) | `wb_*` tools (needs Workbench running) |
 | Compile a distributable addon | `scripts/pack-addon.ps1`, or `mod build` |
+| Retire / delete a published mod | `scripts/remove-addon.ps1` (stub project + Workbench menu; one confirm per mod) |
 | Crack open a shipped `.pak` | `scripts/refpak.py` |
 | Understand a binary, a crash, or an obfuscated behaviour | a reverse-engineering MCP (e.g. REA) |
 
@@ -128,6 +129,40 @@ or enabling mods.
   Verify the published manifest GUID, version, dependencies and package hash.
   Confirm that the Workshop finished processing the upload before reporting it.
 
+## Retire a published mod
+
+There is no web or CLI delete. `reforger.armaplatform.com` has no author or
+login routes at all, the Workbench binary has no removal switch, and no
+`WorkbenchAPI` method is exposed. The only route is **File > Remove from
+Workshop** in Workbench - irreversible, and it acts on the currently open
+project matched by GUID.
+
+The original source is not needed: a stub project carrying the published GUID is
+enough. `scripts/remove-addon.ps1` writes one per ID, opens Workbench on it and
+waits for the window to close, so the only manual step is the menu item.
+
+- `remove-addon.ps1 -Author <name> -List` lists published GUIDs with a verified
+  live/deleted status (the search index itself lags and keeps showing deleted
+  items).
+- `remove-addon.ps1 -Id <GUID>[,<GUID>...]` prepares and opens each one;
+  `-PrepareOnly` just writes the stubs if you want to drive Workbench yourself.
+- The stub **must** contain a `Configurations` block. Without it Workbench dies
+  with `Can't get base configurations from game project file` before any window
+  appears.
+- Close the game **and any dedicated server** first; either one holding the
+  Steam identity makes Workbench hang or `WorkshopApi/DeleteAsset` time out.
+  Retrying the menu item after a timeout is safe - the delete is idempotent.
+- Success is `Addon was successfully removed from the Workshop`, but the page is
+  the authority. Cached 200s are the main trap: only
+  `/workshop/<GUID>?cb=<random>` returns a truthful 404. Both the plain page and
+  `api.reforgermods.net` lag for minutes and will make a finished deletion look
+  live.
+- Sequential windows are the safe default (~1 GB each). Parallel with ~20 s
+  stagger does work, but the non-first instances often report a timeout first.
+
+`reference/workshop-removal.md` has the full verified detail, log lines and
+failure modes.
+
 ## Limits you must not paper over
 
 - Workbench is a GUI application. Its CLI covers project open, script
@@ -142,6 +177,9 @@ or enabling mods.
   into the original source tree byte-for-byte. Keep the extracted source.
 - A `.c` edit only reaches the game after Workbench recompiles scripts (reload or
   pack). Enforce Script is compiled, not interpreted from disk at runtime.
+- **Deleting a published addon is irreversible and GUI-only.** No CLI switch, no
+  web route, no script hook - only `File > Remove from Workshop`. Prepare
+  everything with `scripts/remove-addon.ps1`, then confirm the dialog yourself.
 
 ## References
 
@@ -150,6 +188,8 @@ or enabling mods.
 - `reference/mcp-tools.md` - the MCP tool surface, grouped by task.
 - `reference/presets.md` - preset file format, load order, dependency traps.
 - `reference/recipes.md` - worked end-to-end workflows.
+- `reference/workshop-removal.md` - deleting a published addon: stub projects,
+  the menu route, log lines, timeout retries and cache-busted verification.
 - `reference/reforgermods-api.md` - full offline copy of the reforgermods.net
   API (mod + server data, exact Workshop sizes, dependency analysis, storage
   planning). Use it instead of re-probing the API.
