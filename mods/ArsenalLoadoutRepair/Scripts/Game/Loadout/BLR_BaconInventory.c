@@ -179,7 +179,7 @@ class BLR_BaconPlacement
 
 		foreach (BaseInventoryStorageComponent candidate : allowed)
 		{
-			if (SCR_UniversalInventoryStorageComponent.Cast(candidate) && CanPlace(manager, candidate, item, -1))
+			if (!SCR_EquipmentStorageComponent.Cast(candidate) && CanPlace(manager, candidate, item, -1))
 				return candidate;
 		}
 		return null;
@@ -192,7 +192,7 @@ class BLR_BaconPlacement
 			storage.CanStoreItem(item, slot.GetID()) && CanPlace(manager, storage, item, slot.GetID());
 	}
 
-	static BaseInventoryStorageComponent FindManualMagazineDestination(SCR_InventoryStorageManagerComponent manager,
+	static BaseInventoryStorageComponent FindManualDestination(SCR_InventoryStorageManagerComponent manager,
 		BaseInventoryStorageComponent storage, IEntity item, inout int slotId)
 	{
 		if (ClothNodeStorageComponent.Cast(storage) && slotId < 0)
@@ -227,6 +227,9 @@ class BLR_BaconPlacement
 	protected static bool CanPlace(SCR_InventoryStorageManagerComponent manager,
 		BaseInventoryStorageComponent storage, IEntity item, int slotId)
 	{
+		// An editor-only prefab can pass slot checks but cannot be sent to a multiplayer inventory.
+		if (RplSession.Mode() != RplMode.None && !Bacon_GunBuilderUI_Helpers.GetEntityRplId(item).IsValid())
+			return false;
 		if (GetItemSlot(item))
 			return manager.CanMoveItemToStorage(item, storage, slotId);
 		return manager.CanInsertItemInStorage(item, storage, slotId);

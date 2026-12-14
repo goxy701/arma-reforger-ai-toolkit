@@ -1,0 +1,13 @@
+GameProject {
+ ID "BLRDedicatedAudit"
+ GUID "FADF578BA167346A"
+ TITLE "Arsenal Loadout Repair Dedicated Audit"
+ Dependencies {
+  "9BF37E1A4056D2C8"
+  "65DACC64CE785B6C"
+ }
+ Configurations {
+  GameProjectConfig PC {}
+  GameProjectConfig HEADLESS {}
+ }
+}

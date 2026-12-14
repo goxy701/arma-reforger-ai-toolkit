@@ -2,12 +2,7 @@
 
 An Arma Reforger 1.9 add-on that repairs saved loadouts, Bacon item placement, and magazine transfers.
 
-This directory contains the editable source for Workshop version 1.0.7.
-The original source is available under the [toolkit's MIT license](../../LICENSE).
-The published Workshop package uses the [Arma Public License](https://www.bohemia.net/en/licenses/arma-public-license).
-The Workshop dependencies supply their own files under their own terms.
-
-[Arsenal Loadout Repair FIX on the Workshop](https://reforger.armaplatform.com/workshop/9BF37E1A4056D2C8)
+This is the editable Workbench source for version 1.0.8. The original source is under the [toolkit's MIT license](../../LICENSE). The [Workshop package](https://reforger.armaplatform.com/workshop/9BF37E1A4056D2C8) uses the [Arma Public License](https://www.bohemia.net/en/licenses/arma-public-license). Its dependencies supply their files under their own terms.
 
 ## Open or install
 
@@ -31,6 +26,10 @@ Dragging a magazine onto a worn pouch uses a free slot in that pouch. Dragging o
 The standalone Minnesinger 2AR pouch and the two Perun-6 built-in magazine holders were marked for equipment attachments only. Those six prefabs now also count as deposit storage, so the weapon's regular reserve magazine search can find their contents.
 
 The 10-round Pronto FAL uses the rifle magazine category in Minnesinger pouches. Slot fit and capacity still apply. Bacon's preview also recovers from invalid camera positions during long frames and view changes.
+
+Explicit drops onto worn pouches and carriers also respect the selected destination for other compatible items. In multiplayer, the placement resolver excludes prefabs that the game cannot replicate to clients.
+
+The six storage overrides preserve the original prefab entity IDs so servers and clients agree on the replicated entity layout.
 
 Existing saves use the same data format. Gear still needs its original add-ons and a slot that accepts it. An old save that omitted an item must be saved again from the complete kit.
 
