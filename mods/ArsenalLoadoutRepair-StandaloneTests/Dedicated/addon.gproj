@@ -1,0 +1,12 @@
+GameProject {
+ ID "BLRStandaloneSmoke"
+ GUID "F46320BE985AE4D2"
+ TITLE "Standalone Loadout Repair Test"
+ Dependencies {
+  "E2C816A35FC64017"
+ }
+ Configurations {
+  GameProjectConfig PC {}
+  GameProjectConfig HEADLESS {}
+ }
+}

@@ -108,6 +108,11 @@ or enabling mods.
   the inventory tree. A saved template can be missing even when the scenario
   has ordinary faction loadouts. When a stored resource is unavailable, record
   the failure and verify later slots still restore.
+- Exercise the server's Deploy callback and the editor's import path as well as
+  direct serialization. A patched static serializer can pass a direct test
+  while the game's spawn callback still calls its original implementation.
+  Legacy snapshots can contain personal documents under nested pockets. Omit
+  those copies and leave scenario-issued identity items to the identity manager.
 - Audit each relevant magazine prefab by carrier, pocket, and operation.
   Record the requested and actual destination for ground pickup, transfers,
   arsenal add, and save/load. An exact native slot check can distinguish a
@@ -115,6 +120,13 @@ or enabling mods.
   incompatible pockets, a competing valid pocket, and ground versus an
   already-stored item. Give runtime test characters stable footing and retry
   blocked animation states before treating those rows as compatibility failures.
+- Verify removals after the next inventory update. A visible GRS slot can queue
+  a refill and move a spare after the drag has already succeeded. Seed a spare
+  in ordinary cargo and assert that it stays there. Separate non-replicated
+  weapon-magazine templates from usable multiplayer inventory items.
+- Verify external arsenal additions with a real dedicated server request when a
+  client is available. Check the destination, total item count, and vicinity
+  after a successful request and after a request to a full pouch.
 - Check acceptance, reserve discovery, and actual reload independently.
   A visible attachment-only pocket can hold a magazine while the weapon's
   reserve search skips it. Test the magazine well and capacity separately.

@@ -1,0 +1,15 @@
+GameProject {
+ ID "BLRStandaloneNetworkAudit"
+ GUID "8E96E7BD1A128F54"
+ TITLE "Standalone Arsenal Network and Catalog Audit"
+ Dependencies {
+  "E2C816A35FC64017"
+  "606B100247F5C709"
+  "65DACC64CE785B6C"
+  "6A6507D034ECFC69"
+ }
+ Configurations {
+  GameProjectConfig PC {}
+  GameProjectConfig HEADLESS {}
+ }
+}

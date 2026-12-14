@@ -1,0 +1,16 @@
+GameProject {
+ ID "ArsenalLoadoutRepairStandalone"
+ GUID "E2C816A35FC64017"
+ TITLE "Arsenal Loadout Repair Standalone"
+ Dependencies {
+  "58D0FB3206B6F859"
+ }
+ Configurations {
+  GameProjectConfig PC {}
+  GameProjectConfig XBOX_ONE {}
+  GameProjectConfig XBOX_SERIES {}
+  GameProjectConfig PS4 {}
+  GameProjectConfig PS5 {}
+  GameProjectConfig HEADLESS {}
+ }
+}

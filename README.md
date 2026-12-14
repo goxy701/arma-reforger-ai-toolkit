@@ -20,6 +20,7 @@ The downloader is maintained in its own repository.
 | `skill/.../scripts/pack-addon.ps1` | Pack a project through Workbench and validate the result |
 | `tools/reforgermods-api.ps1` | Live Workshop metadata, dependencies, sizes, and server mod lists via the reforgermods.net V2 API (no key, 60 req/min) |
 | [`mods/ArsenalLoadoutRepair/`](mods/ArsenalLoadoutRepair/README.md) | Workbench source for Arsenal Loadout Repair |
+| [`mods/ArsenalLoadoutRepair-Standalone/`](mods/ArsenalLoadoutRepair-Standalone/README.md) | Base-game-only loadout repair with [dedicated regression tests](mods/ArsenalLoadoutRepair-StandaloneTests/README.md) |
 | `tools/build-index.py` | Index installed addons + launcher presets into a machine-readable inventory |
 | `tools/deploy-mod.ps1` | Install a packed addon and enable it at the end of a launcher preset |
 | `install.ps1` | Copy the skill into an agent's skill folder, or `-Check` the toolchain |
