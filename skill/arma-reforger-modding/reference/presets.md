@@ -28,15 +28,16 @@ Two rules that break naive parsers:
 2. **The GUID is the addon id, not the workshop id.** It matches the suffix of
    the installed folder: `<Name>_<GUID>`.
 
-Installed addon layout:
+Installed addon layout (the project filename can vary):
 
 ```
 addons\
   <Name>_<GUID>\
-    addon.gproj      <- project id, GUID, title, Dependencies { "guid" ... }
+    *.gproj          <- project id, GUID, title, Dependencies { "guid" ... }
     meta             <- workshop metadata (UTF-8 with BOM), versions, scenarios
     data.pak         <- the actual content
     resourceDatabase.rdb
+    ServerData.json  <- installed Workshop revision, when present
 ```
 
 ## Load order
@@ -93,3 +94,6 @@ config, not on a client command line:
 
 Workbench ignores `-world` (it uses `-load` / the open world instead), so do not
 try to launch a scenario with it.
+
+For merging large lists, preserving both source presets and testing scenarios
+from the same installed list, see [combined presets](combined-presets.md).

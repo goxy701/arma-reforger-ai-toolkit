@@ -8,6 +8,9 @@ from the command line.
 Built to be used by a coding agent (it ships as an OpenCode/Claude-style skill),
 but every piece works standalone from a terminal.
 
+Continuing the loadout repair or the combined single-player preset? Start with
+[the Arma Reforger handoff](docs/reforger-handoff.md).
+
 The downloader is maintained in its own repository.
 [Arma Reforger Mod Downloader](https://github.com/goxy701/arma-reforger-mod-downloader)
 
@@ -131,7 +134,7 @@ So: **first publish = dialog fields, every update after = headless.**
 .\tools\publish-addon.ps1 -Project <dir> -PublishDir <packed> -PreviewImage <png>
 
 # forever after: no GUI
-.\tools\publish-addon.ps1 -Auto -ModId <project id> -PublishDir <packed> -Version 1.0.1 `
+.\tools\publish-addon.ps1 -Auto -Project <dir> -ModId <project id> -PublishDir <packed> -Version 1.0.1 `
     -ChangeNote "fix" -ExtraAddonsDir <dependency staging dir>
 ```
 

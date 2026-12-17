@@ -1,5 +1,8 @@
 # Arsenal Loadout Repair
 
+This is the original dependency-based project. Ongoing work uses
+[Arsenal Loadout Repair Standalone](../ArsenalLoadoutRepair-Standalone/README.md).
+
 An Arma Reforger 1.9 add-on that repairs saved loadouts, Bacon item placement, and magazine transfers.
 
 This is the editable Workbench source for version 1.0.11. The original source is under the [toolkit's MIT license](../../LICENSE). The [Workshop package](https://reforger.armaplatform.com/workshop/9BF37E1A4056D2C8) uses the [Arma Public License](https://www.bohemia.net/en/licenses/arma-public-license). Its dependencies supply their files under their own terms.

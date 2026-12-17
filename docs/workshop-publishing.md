@@ -1,6 +1,7 @@
 # Workshop publishing from the CLI
 
-What is proven on this machine (Arma Reforger 1.8.0.13, Workbench from "Arma Reforger Tools").
+Verified with Arma Reforger Tools in the 1.8 series and again for the
+Arsenal Loadout Repair 2 v1.0.2 update on Reforger 1.9.0.42.
 
 ## Updating an existing item is fully headless
 
@@ -21,6 +22,20 @@ did not happen". Always verify with something like `?cb=<random>`:
 ```
 https://reforger.armaplatform.com/workshop/A1D0D0D0C0FFEE01?cb=778812
 ```
+
+Use `-Project` to select the editable project and `-PublishDir` for the
+separate directory holding its packed output. Workbench can return `0` through
+failed or incomplete attempts, so verify the GUID, version and changelog on the
+public page. Keep the established Workshop listing metadata and artwork for a
+routine version update.
+
+For the user-facing release check, download the exact revision in a clean
+private server cache. Read `ServerData.json` for the ID and version and compare
+the SHA-256 hashes of `addon.gproj`, `data.pak` and `resourceDatabase.rdb`
+against the tested package. Keep a copy of the old installed Workshop folder
+and replace that folder with the complete verified download. Launch the normal
+profile when requested and confirm the installed Workshop path and actual
+loaded mission in `console.log`. [Dedicated download procedure](dedicated-server-mod-download.md)
 
 ## CLI switches that exist (strings of the Workbench exe)
 
@@ -93,10 +108,10 @@ v4/asset/addBlocks | removeBlocks | report | stats/countDownloads
 v4/comment/list | create | delete | addReaction | removeReaction
 ```
 
-**There is no asset delete endpoint in either the game or Workbench client.** Deleting
-a published item is a website/account action, so it cannot be scripted through
-Workbench at all - it needs an authenticated browser session (Steam OpenID), after
-which the site's own request can be replayed from that tab.
+To retire an item, open its matching project in Workbench and use
+**File > Remove from Workshop**. That menu invokes `WorkshopApi/DeleteAsset`.
+Use the [verified removal workflow](../skill/arma-reforger-modding/reference/workshop-removal.md)
+for stub projects, confirmation, and cache-busted verification.
 
 ## Factions: a swapped unit must join the faction of the group it spawns for
 

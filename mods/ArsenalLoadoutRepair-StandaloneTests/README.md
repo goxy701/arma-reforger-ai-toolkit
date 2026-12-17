@@ -2,6 +2,12 @@
 
 These Workbench projects run on private servers. The release project requires only base Arma Reforger. The network audit mounts Bacon, GRS and Minnesinger for testing.
 
+The [Faircroft revision snapshot](fixtures/faircroft-tfl-revisions.json) records
+the 154 advertised mod GUIDs and revisions tested on retail Reforger 1.9.0.42.
+It preserves advertised order. Add the repair and the appropriate test add-on
+when building the test launch list. Check the mounted revisions in the actual
+server and client logs. Run the installed server from its own directory.
+
 ## Dedicated inventory tests
 
 Pack the standalone project and `Dedicated/addon.gproj` with the toolkit's pack script. Mount both packages with the Faircroft test mod list and include `E2C816A35FC64017` and `F46320BE985AE4D2` in the add-on list. Use `-server '$faircroft18:faircroft1.8.ent'` and an isolated profile. Use the original server order in one run and the tested alternate order in another. Put Minnesinger Core and Gear early and GRS late for the alternate order. The mods' categories can change with order.
@@ -23,10 +29,11 @@ The server then saves the fixture and applies the preset twice with Bacon's own 
 
 Bacon's character preview requires an in-game visual check. These tests cover inventory and character possession.
 
-## Verified Faircroft result
+## Verified Faircroft result for Workshop 1.0.2
 
 - 521,809 carrier, pouch and magazine cases in the usual TFL test order, with zero placement failures or native Add mismatches. Of those, 1,099 tested safe rejection of templates that cannot replicate as carried items.
 - 22,560 GRS waist cases in the server's advertised order, with zero placement failures. The older kit retained four magazines in other compatible storage after the original pouches refused them.
 - 3,180 faction arsenal prefab references across 69 worn storage fixtures, with 215,901 placement attempts and zero failures. Four GRS dual M4 pouch variants had no compatible worn carrier in the fixture set.
 - Both older kits restored with all saved gear. Deploy and preset import both ignored old document copies. Two Bacon requests filled a two-slot pouch and a third left no magazine on the ground.
 - The published 1.0.1 build issued a fresh document during the first Bacon character handoff. The corrected build completed two handoffs with zero documents and both magazines still in the pouch. The preceding ordinary possession still issued one document.
+- The base-game smoke test also passed native magazine transfer and an exact stock kit save/load with only the standalone repair and the dedicated test add-on.

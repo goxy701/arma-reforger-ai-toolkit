@@ -1,5 +1,5 @@
 ---
-name: Arma Reforger Modding
+name: arma-reforger-modding
 description: Build, inspect, patch and repack Arma Reforger mods and addons with AI - browse vanilla and workshop content, read or write Enforce Script, edit prefabs/configs, drive a live Workbench over its NET API, and compile a distributable .pak. Use for any Arma Reforger / Enfusion Workbench task, any addon in a local addons folder, or any launcher addon preset.
 ---
 
@@ -28,6 +28,9 @@ rules in **Ground rules** before touching a file.
 `<repo>` is the toolkit root - the folder holding `README.md`, `tools\`, `work\`
 and `skill\`. Paths starting `scripts/` or `reference/` are relative to this
 skill's own folder.
+If using an installed copy of this skill, find the checkout at
+[goxy701/arma-reforger-ai-toolkit](https://github.com/goxy701/arma-reforger-ai-toolkit).
+The project handoff is `docs/reforger-handoff.md` in that checkout.
 
 Run `powershell -File <repo>\install.ps1 -Check` to print resolved paths.
 
@@ -95,8 +98,15 @@ or enabling mods.
   wins, so a patch must come after the mod it patches.
 - To add a mod safely, check its dependencies in `presets.json` and keep them
   enabled.
+- For a merged single-player preset, validate compilation and then launch each
+  target mission with the same selected order. See
+  [combined presets](reference/combined-presets.md) for the 241-add-on
+  British/ArmaDudes case, snow pack dependency decisions, and save procedure.
 
 ## Diagnose arsenal, inventory and preview regressions
+
+See [loadout repair](reference/loadout-repair.md) for the active Workshop item,
+the two repair projects and the regression paths.
 
 - Reproduce against the exact saved preset and scenario. Use one game process and a
   disposable `-profile`, and check the game log for the mounted addon path,
@@ -202,6 +212,8 @@ failure modes.
 - `reference/pak-and-build.md` - pak format, extract/pack, validation.
 - `reference/mcp-tools.md` - the MCP tool surface, grouped by task.
 - `reference/presets.md` - preset file format, load order, dependency traps.
+- `reference/combined-presets.md` - test, trim and save a combined preset.
+- `reference/loadout-repair.md` - loadout, Deploy, placement and editor regressions.
 - `reference/recipes.md` - worked end-to-end workflows.
 - `reference/workshop-removal.md` - deleting a published addon: stub projects,
   the menu route, log lines, timeout retries and cache-busted verification.

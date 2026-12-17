@@ -23,7 +23,8 @@ version's numeric id) but no download link.
 
 The DS auto-downloads any workshop mods listed in its config, unattended.
 
-1. Install (anonymous login works):
+1. Reuse an existing dedicated server install. If one is unavailable, install
+   via SteamCMD (anonymous login works):
    ```
    steamcmd +force_install_dir <dir> +login anonymous +app_update 1874900 validate +quit
    ```
@@ -96,8 +97,11 @@ To grab the combined modlist of several servers at once (verified with a
    per call** — chunk the desired list, dedupe the returned `downloads` by id,
    and sum `bytes`.
 4. Write the DS `config.json` with only the *missing* mods (the installed ones
-   would be duplicate downloads) and run the DS as above. The DS always pulls
-   the latest published version of each mod; server-reported versions may lag.
+   would be duplicate downloads) and run the DS as above. For a reproducible
+   check, give each entry its required `version` alongside `modId` and `name`.
+   Earlier advertised revisions may be available from the Workshop. Verify what
+   actually downloaded in `ServerData.json`. Use a clean `-addonDownloadDir`
+   for a release or version comparison.
 5. When the log goes quiet, robocopy the new `serverprofile\addons\<Name>_<GUID>`
    folders straight into `Documents\My Games\ArmaReforger\addons\`.
 
